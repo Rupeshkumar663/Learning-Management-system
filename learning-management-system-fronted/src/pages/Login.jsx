@@ -111,7 +111,7 @@ function Login(){
         </div>
 
         {/* right div */}
-        <div className='w-[50%] h-[100%] rounded-r-2xl bg-[black] md:flex items-center justify-center flex-col hidden'>
+        <div className='w-[50%] min-h-[600px] rounded-r-2xl bg-[black] md:flex items-center justify-center flex-col hidden gap-3'>
           <img src={logo} alt="logo" className='w-30 shadow-2xl' />
           <span className='text-2xl text-white'>VIRTUAL COURSES</span>
         </div>

@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import { serverUrl } from '../App';
 import axios from 'axios';
 import start from "../assets/start.mp3"
+import img from "../assets/empty.jpg"
 function SearchwithAi() {
     const startSound=new Audio(start)
     const navigate=useNavigate()
@@ -46,8 +47,16 @@ function SearchwithAi() {
     }
 
     const handleRecommendation=async(query)=>{
-       try{
-         const result=await axios.post(serverUrl+"/api/course/search",{input:query},{withCredentials:true})
+     try{
+       const token=localStorage.getItem("token");
+       const result=await axios.post(
+         serverUrl+"/api/course/search",
+         {input:query},
+         {
+           withCredentials:true,
+           headers: token ? { Authorization: `Bearer ${token}` } : {}
+         }
+        )
          setRecommendations(result.data)
          setListening(false);
          if(result.data.length>0){
@@ -85,13 +94,19 @@ function SearchwithAi() {
 
                 <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8'>
                   {
-                     recommendations?.map((course,index)=>(
-                        <div key={index} className='bg-white text-black p-5 rounded-2xl shadow-md hover:shadow-indigo-500/30  transition-all duration-200 border border-gray-200 cursor-pointer hover:bg-gray-200' onClick={()=>navigate(`/viewcourse/${course._id}`)}>
-                           <h2 className='text-lg font-bold sm:text-xl'>{course.title}</h2>
-                           <p className='text-sm text-gray-600 mt-1'>{course.category}</p>
-                        </div>
-                     ))
-                  }
+                   recommendations?.map((course,index)=>(
+                      <div key={index} className='bg-white text-black overflow-hidden rounded-2xl shadow-md hover:shadow-indigo-500/30 transition-all duration-200 border border-gray-200 cursor-pointer hover:bg-gray-100 flex flex-col' onClick={()=>navigate(`/viewcourse/${course._id}`)}>
+                         <img src={course?.thumbnail || img} alt={course.title} className='w-full h-44 object-cover' />
+                         <div className='p-5 flex-1 flex flex-col justify-between'>
+                           <div>
+                             <h2 className='text-lg font-bold sm:text-xl'>{course.title}</h2>
+                             <p className='text-sm text-gray-600 mt-1'>{course.category}</p>
+                           </div>
+                           {course?.price && <p className='text-base font-semibold text-black mt-3'>₹{course.price}</p>}
+                         </div>
+                      </div>
+                   ))
+                }
                 </div>
             </div>
 

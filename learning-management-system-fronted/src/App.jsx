@@ -48,7 +48,7 @@ function App() {
         <Route path="/signup" element={!userData ? <SignUp />:<Navigate to="/" />}/>
         <Route path="/login" element={<Login />} />
         <Route path="/profile" element={userData ? <Profile />:<Navigate to="/signup" />}/>
-        <Route path="/forget" element={userData ? <Forgetpassword />:<Navigate to="/signup" />}/>
+        <Route path="/forget" element={<Forgetpassword />} />
         <Route path="/editprofile" element={userData ? <EditProfile />:<Navigate to="/signup" />}/>
         <Route path="/allcourses" element={userData ? <AllCourses />:<Navigate to="/signup" />}/>
         <Route path="/viewcourse/:courseId" element={ userData ? ( <ViewCourse /> ):( <Navigate to="/signup" />)}/>

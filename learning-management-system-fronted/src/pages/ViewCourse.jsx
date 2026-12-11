@@ -36,26 +36,46 @@ function ViewCourse(){
    },[selectedCourse]);
 
   useEffect(()=>{
-  const fetchCourse=async()=>{
-    try {
-      const res=await axios.get(`${serverUrl}/api/course/getcourse/${courseId}`,{ withCredentials: true });
-      dispatch(setSelectedCourse(res.data));
-      if(res.data.lectures?.length > 0) {
-        const firstFreeLecture=res.data.lectures.find(l => l.isPreviewFree) || res.data.lectures[0];
-        setSelectedLecture(firstFreeLecture);
-      }
-    } catch (error) {
-      console.log(error);
+    const existingCourse = courseData?.find((c) => c._id === courseId);
+    if (existingCourse) {
+      dispatch(setSelectedCourse(existingCourse));
+    } else {
+      dispatch(setSelectedCourse(null));
     }
-  };
-  fetchCourse();
-}, [courseId]);
+
+    const fetchCourse=async()=>{
+      try {
+        const token=localStorage.getItem("token");
+        const res=await axios.get(`${serverUrl}/api/course/getcourse/${courseId}`,{
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` }:{}
+        });
+        dispatch(setSelectedCourse(res.data));
+        if(res.data.lectures?.length>0){
+          const firstFreeLecture=res.data.lectures.find(l=>l.isPreviewFree) || res.data.lectures[0];
+          setSelectedLecture(firstFreeLecture);
+        }
+      } catch(error){
+        console.log(error);
+        toast.error(error?.response?.data?.message || "Failed to load course details");
+      }
+    };
+    fetchCourse();
+  },[courseId,dispatch]);
 
   useEffect(()=>{
     const handleCreator=async()=>{
       if(selectedCourse?.creator){
         try{
-          const res=await axios.post(serverUrl+"/api/course/creator",{userId:selectedCourse?.creator},{withCredentials:true});
+          const token=localStorage.getItem("token");
+          const res=await axios.post(
+            serverUrl+"/api/course/creator",
+            {userId:selectedCourse?.creator},
+            {
+              withCredentials:true,
+              headers: token ? { Authorization: `Bearer ${token}` }:{}
+            }
+          );
           setCreatorData(res.data);
         }catch(err){
           console.log(err);
