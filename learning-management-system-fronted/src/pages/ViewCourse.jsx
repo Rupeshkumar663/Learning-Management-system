@@ -124,7 +124,6 @@ function ViewCourse(){
           const verify=await axios.post(serverUrl+"/api/order/verifypayment",{...response,courseId,userId:userData?._id},config);
             setIsEnrolled(true);
             toast.success(verify.data.message);
-            window.location.reload();
           }catch(error){
             toast.error(error.response?.data?.message);
           }
@@ -154,7 +153,8 @@ function ViewCourse(){
       console.log(result.data);
       setRating(0);
       setComment("");
-      window.location.reload();
+      const updatedCourse=await axios.get(`${serverUrl}/api/course/getcourse/${courseId}`, {withCredentials: true, headers: token ? { Authorization: `Bearer ${token}` } : {}});
+      dispatch(setSelectedCourse(updatedCourse.data));
     }catch(error){
       console.log(error);
       setloading(false);

@@ -79,63 +79,74 @@ export const logOut=async(req,res)=>{
 };
 
 //sendOTP-----------------------------------------------------------------
-export  const sendOTP=async(req,res)=>{
-  try{
-    const {email}=req.body
-    const user=await User.findOne({email})
-    if(!user){
-       return res.status(404).json({message: "User not found"});
-    }
-   const otp=Math.floor(1000 + Math.random()*9000).toString()
-   user.resetOtp=otp;
-   user.otpExpires=Date.now()+5*60*1000
-   user.isOtpVerified=false
-   await user.save()
-   await sendMail(email,otp)
-   return res.status(200).json({message:"otp send Successfully"})
-  } catch(error){
-     return res.status(500).json({ message: `send otp error ${error}` });
-  }
-}
+ export const sendOTP=async(req,res)=>{
+  try {
+     const cleanEmail=req.body.email?.trim();
+     if(!cleanEmail){
+      return res.status(400).json({message:"Email is required"});
+     }
+     const user=await User.findOne({
+      email:{$regex:new RegExp(`^${cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") }
+     });
+     if(!user){
+      return res.status(404).json({ message: "User not found with this email" });
+     }
+     const otp=Math.floor(1000 + Math.random() * 9000).toString();
+     user.resetOtp=otp;
+     user.otpExpires=Date.now() + 5 * 60 * 1000;
+     user.isOtpVerified=false;
+     await user.save();
+     await sendMail(user.email,otp);
+     return res.status(200).json({ message:"OTP sent successfully" });
+    } catch(error){
+    console.log("sendOTP error:",error);
+    return res.status(500).json({ message: error?.message || "Failed to send OTP" });
+   }
+ };
 
 //verifyOTP-----------------------------------------------------------------
-export const verifyOTP=async(req,res)=>{
-  try{
-    const {email,otp}=req.body
-     const user=await User.findOne({email})
-    if(!user || user.resetOtp !=otp || user.otpExpires < Date.now()){
-       return res.status(404).json({message: "Invalid OTP"});
+ export const verifyOTP = async (req, res) => {
+  try {
+    const cleanEmail=req.body.email?.trim();
+    const { otp }=req.body;
+    const user=await User.findOne({
+      email:{$regex:new RegExp(`^${cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i")}
+    });
+    if(!user || user.resetOtp !== String(otp).trim() || user.otpExpires < Date.now()){
+      return res.status(400).json({message:"Invalid or expired OTP"});
     }
-       user.isOtpVerified=true,
-       user.resetOtp=undefined,
-       user.otpExpires=undefined
-       await user.save()
-      return res.status(200).json({message:"Otp verified Successfully"})
-  } catch(error){
-         return res.status(500).json({ message: `verify Otp error ${error}` });
-  }
-}
+    user.isOtpVerified=true;
+    user.resetOtp=undefined;
+    user.otpExpires=undefined;
+    await user.save();
+    return res.status(200).json({message:"OTP verified successfully"});
+   } catch(error){
+    return res.status(500).json({message:`verifyOtp error:${error.message}`});
+   }
+  };
 
 //resetpassword-----------------------------------------------------------------
-export const resetpassword=async(req,res)=>{
-   try{
-     const {email,password}=req.body
-     const user=await User.findOne({email})
+ export const resetpassword=async(req,res)=>{
+  try {
+    const cleanEmail=req.body.email?.trim();
+    const { password }=req.body;
+    const user=await User.findOne({
+      email:{$regex:new RegExp(`^${cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i")}
+    });
     if(!user || !user.isOtpVerified){
-       return res.status(404).json({message: "OTP verification  is required "});
+      return res.status(400).json({message:"OTP verification is required"});
     }
-    const hashPassword=await bcrypt.hash(password,10)
-    user.password=hashPassword,
-    user.isOtpVerified=false,
-    await user.save()
-      return res.status(200).json({message:"Reset Password Successfully"})
+    const hashPassword=await bcrypt.hash(password, 10);
+    user.password=hashPassword;
+    user.isOtpVerified=false;
+    await user.save();
+    return res.status(200).json({ message: "Reset Password Successfully"});
    } catch(error){
-       return res.status(500).json({message: "Reset password error"});
-   }
-}
-
+    return res.status(500).json({ message: "Reset password error"});
+  }
+ };
 //googleAuth-----------------------------------------------------------------
-export const googleAuth=async(req,res)=>{
+ export const googleAuth=async(req,res)=>{
   try{
      const {name,email,role}=req.body
      let user=await User.findOne({email})

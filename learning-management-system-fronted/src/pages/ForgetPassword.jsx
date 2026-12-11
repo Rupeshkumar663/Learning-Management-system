@@ -19,7 +19,7 @@ function Forgetpassword(){
     const sendOtp=async()=>{
        setLoading(true)
        try{
-         const result=await axios.post(serverUrl +"/api/auth/sendotp",{email} , {withCredentials:true})
+         const result=await axios.post(serverUrl +"/api/auth/sendotp",{email:email.trim()}, {withCredentials:true})
          setLoading(false)
          setStep(2)
          toast.success(result.data.message)
@@ -33,7 +33,7 @@ function Forgetpassword(){
       const VErifyOTP=async()=>{
         setLoading(true)
         try{
-         const result=await axios.post(serverUrl + "/api/auth/verifiedotp",{email,otp}, {withCredentials:true})
+         const result=await axios.post(serverUrl + "/api/auth/verifiedotp",{email:email.trim(),otp}, {withCredentials:true})
          setLoading(false)
          setStep(3)
          toast.success(result.data.message)
@@ -55,7 +55,7 @@ function Forgetpassword(){
         setLoading(true)
         try{
             
-            const result=await axios.post(serverUrl +"/api/auth/resetpassword",{email,password:newPassword},{withCredentials:true})
+            const result=await axios.post(serverUrl +"/api/auth/resetpassword",{email:email.trim(),password:newPassword},{withCredentials:true})
             console.log(result.data)
             setLoading(false)
             navigate("/login")

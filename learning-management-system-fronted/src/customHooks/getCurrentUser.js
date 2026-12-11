@@ -8,9 +8,14 @@ export const useCurrentUser=()=>{
   const dispatch=useDispatch()
   useEffect(()=>{
     const fetchUser=async()=>{
+      const token = localStorage.getItem("token");
+      if (!token) return;
       try {
-        const result=await axios.get(`${serverUrl}/api/user/getcurrentuser`, {withCredentials: true })
-        dispatch(setUserData(result.data.user)) 
+        const result=await axios.get(`${serverUrl}/api/user/getcurrentuser`, {
+          withCredentials: true,
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        dispatch(setUserData(result.data.user || result.data)) 
       }catch(error){
         console.log("User not logged in", error.response?.data);
       }
@@ -18,4 +23,3 @@ export const useCurrentUser=()=>{
     fetchUser()
   }, [dispatch])
 }
-
