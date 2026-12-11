@@ -6,14 +6,11 @@ import { BsFillPatchCheckFill } from "react-icons/bs";
 
 function About() {
   return (
-    <div className='w-[100vw] lg:h-[70vh] min-h-[50vh] flex flex-wrap items-center justify-center gap-2 mb-[30px]'>
-    
+    <div className='w-full py-12 px-4 flex flex-col lg:flex-row items-center justify-center gap-10 mb-8 overflow-hidden'>
     {/*For Image */}
-      <div className='lg:w-[40%] md:w-[80%] w-[100%] h-[100%] flex items-center justify-center relative'>
-        
-        <img src={about} alt="" className='w-[80%] h-[90%] rounded-lg'/>
-        
-        <div className="absolute top-[70%] left-[80%] translate-x-[-50%] translate-y-[-50%] w-[180px] md:w-[220px] lg:w-[260px] z-20">
+      <div className='lg:w-[40%] md:w-[80%] w-full flex items-center justify-center relative pb-8 sm:pb-0'>
+      <img src={about} alt="" className='w-[85%] sm:w-[80%] rounded-lg object-cover'/>
+      <div className="absolute bottom-2 right-4 sm:top-[70%] sm:left-[75%] sm:bottom-auto sm:right-auto sm:-translate-x-1/2 sm:-translate-y-1/2 w-[150px] sm:w-[190px] md:w-[220px] lg:w-[250px] z-20">
             <video 
               src={video} 
               className="w-full h-[120px] md:h-[140px] lg:h-[160px] object-cover rounded-xl shadow-xl border-2 border-white"
@@ -26,7 +23,7 @@ function About() {
       </div>
 
     {/*For About Info */}
-      <div className='lg:w-[50%] md:w-[70%] w-[100%] h-[100%] flex items-start justify-center flex-col px-[35px] md:px-[80px]'>
+      <div className='lg:w-[50%] md:w-[80%] w-full flex items-start justify-center flex-col px-4 sm:px-8 lg:px-12'>
 
         <div className='flex text-[20px] items-center justify-center gap-[20px]'>
           About Us 
@@ -41,36 +38,29 @@ function About() {
           We provide a modern Learning Management System to simplify online education ,track progress,and enhance student-instructor collaboration efficiently.
         </div>
 
-        <div className='w-[100%] lg:w-[60%]'>
+        <div className='w-full lg:w-[85%] grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 text-sm sm:text-base'>
+          <div className='flex items-center gap-2.5'>
+            <BsFillPatchCheckFill className='w-5 h-5 shrink-0'/>
+            <span>Simplified Learning</span>
+          </div>
 
-            <div className='flex items-center justify-between mt-[40px]'>
-              <div className='flex items-center justify-center gap-[10px]'>
-                <BsFillPatchCheckFill className='w-[20px] h-[20px]'/>
-                Simplified Learning
-              </div>
+          <div className='flex items-center gap-2.5'>
+            <BsFillPatchCheckFill className='w-5 h-5 shrink-0'/>
+            <span>Expert Trainers</span>
+          </div>
 
-              <div className='flex items-center justify-center gap-[10px]'>
-                <BsFillPatchCheckFill className='w-[20px] h-[20px]'/>
-                Expert Trainers
-              </div>
-            </div>
+          <div className='flex items-center gap-2.5'>
+            <BsFillPatchCheckFill className='w-5 h-5 shrink-0'/>
+            <span>Big Experience</span>
+          </div>
 
-            <div className='flex items-center justify-between mt-[40px]'>
-              <div className='flex items-center justify-center gap-[10px]'>
-                <BsFillPatchCheckFill className='w-[20px] h-[20px]'/>
-                Big Experience
-              </div>
-
-              <div className='flex items-center justify-center gap-[10px]'>
-                <BsFillPatchCheckFill className='w-[20px] h-[20px]'/>
-                LifeTime Access
-              </div>
-            </div>
-
+          <div className='flex items-center gap-2.5'>
+            <BsFillPatchCheckFill className='w-5 h-5 shrink-0'/>
+            <span>LifeTime Access</span>
+          </div>
         </div>
-
       </div>
-    
+  
     </div>
   )
 }

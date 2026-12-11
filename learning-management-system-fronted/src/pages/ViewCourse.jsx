@@ -85,18 +85,23 @@ function ViewCourse(){
   },[creatorData,courseData,courseId]);
 
   const handleEnroll=async()=>{
-    try{
-      const orderData=await axios.post(serverUrl+"/api/order/razorpay-order",{userId:userData?._id,courseId},{withCredentials:true});
-      const options={
-        key:import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount:orderData.data.amount,
-        currency:"INR",
-        name:"VIRTUAL COURSES",
-        description:"COURSE ENROLLMENT PAYMENT",
-        order_id:orderData.data.id,
-        handler:async function(response){
-          try{
-            const verify=await axios.post( serverUrl+"/api/order/verifypayment",{...response,courseId,userId:userData?._id},{withCredentials:true});
+  try{
+    const token = localStorage.getItem("token");
+    const config = {
+      withCredentials: true,
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    };
+    const orderData=await axios.post(serverUrl+"/api/order/razorpay-order",{userId:userData?._id,courseId},config);
+    const options={
+      key:import.meta.env.VITE_RAZORPAY_KEY_ID,
+      amount:orderData.data.amount,
+      currency:"INR",
+      name:"VIRTUAL COURSES",
+      description:"COURSE ENROLLMENT PAYMENT",
+      order_id:orderData.data.id,
+      handler:async function(response){
+        try{
+          const verify=await axios.post(serverUrl+"/api/order/verifypayment",{...response,courseId,userId:userData?._id},config);
             setIsEnrolled(true);
             toast.success(verify.data.message);
             window.location.reload();
@@ -122,7 +127,8 @@ function ViewCourse(){
     }
     setloading(true);
     try{
-      const result=await axios.post(serverUrl+"/api/review/createreview", {rating,comment,courseId}, {withCredentials:true});
+      const token=localStorage.getItem("token");
+       const result=await axios.post(serverUrl+"/api/review/createreview", {rating,comment,courseId}, {withCredentials: true, headers:token?{ Authorization: `Bearer ${token}` }:{}});
       setloading(false);
       toast.success("Review Added");
       console.log(result.data);
@@ -166,8 +172,8 @@ function ViewCourse(){
   }
 
   return(
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-6xl mx-auto bg-white shadow-md rounded-xl p-6 space-y-6 relative">
+      <div className="min-h-screen bg-gray-50 p-3 sm:p-6">
+       <div className="max-w-6xl mx-auto bg-white shadow-md rounded-xl p-4 sm:p-6 space-y-6 relative">
         {/* Top Section */}
         <div className="flex flex-col md:flex-row gap-6">
           <div className="w-full md:w-1/2">
@@ -212,7 +218,7 @@ function ViewCourse(){
         </div>
         {/* Lecture Section */}
         <div className="flex flex-col md:flex-row gap-6">
-          <div className="bg-white w-full md:w-2/5 p-6 rounded-2xl shadow-lg border border-gray-200">
+          <div className="bg-white w-full md:w-2/5 p-4 sm:p-6 rounded-2xl shadow-lg border border-gray-200">
             <h2 className="text-xl font-bold mb-1 text-gray-800">Course CurriCulum</h2>
             <p className="text-sm text-gray-500 mb-4">{selectedCourse?.lectures?.length} Lectures</p>
             <div className="flex flex-col gap-3">
@@ -238,7 +244,7 @@ function ViewCourse(){
             </div>
           </div>
 
-          <div className="bg-white w-full md:w-3/5 p-6 rounded-2xl shadow-lg border border-gray-200">
+          <div className="bg-white w-full md:w-3/5 p-4 sm:p-6 rounded-2xl shadow-lg border border-gray-200">
             <div className="aspect-video w-full rounded-lg overflow-hidden mb-4 bg-black flex items-center justify-center">
               {/* FIX 4: key prop forces remount + safe videoSrc */}
               {(isEnrolled || selectedLecture?.isPreviewFree) ? (videoSrc ? (
@@ -294,17 +300,17 @@ function ViewCourse(){
           ):(
             <img src={img} alt="" className="border-1 border-gray-200 w-16 h-16 rounded-full object-cover" />
           )}
-          <div>
-            <h2 className="text-lg font-semibold">{creatorData?.name}</h2>
-            <p className="md:text-sm text-gray-600 text-[10px]">{creatorData?.description}</p>
-            <p className="md:text-sm text-gray-600 text-[10px]">{creatorData?.email}</p>
+          <div className="min-w-0">
+           <h2 className="text-base sm:text-lg font-semibold">{creatorData?.name}</h2>
+          <p className="text-xs sm:text-sm text-gray-600">{creatorData?.description}</p>
+           <p className="text-xs sm:text-sm text-gray-600 break-all">{creatorData?.email}</p>
           </div>
         </div>
 
         <div>
           <p className="text-xl font-semibold mb-2">Other Published Courses by the Educator -</p>
         </div>
-        <div className="w-full transition-all duration-300 py-[20px] flex items-start justify-center lg:justify-start flex-wrap gap-6 lg:px-[80px]">
+        <div className="w-full py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
           {creatorCourses?.map((course,index)=>(
             <Card
               key={index}

@@ -22,8 +22,9 @@ function SearchwithAi() {
     const handleSearch=async()=>{
       const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SpeechRecognition){
-  toast.error("Speech recognition not supported");
-}
+      toast.error("Speech recognition not supported");
+      return;
+     }
 
     const recognition=SpeechRecognition ? new SpeechRecognition() : null;
    
@@ -61,14 +62,14 @@ function SearchwithAi() {
        }
     }
   return (
-    <div className='min-h-screen bg-gradient-to-br from-black to-gray-900 text-white flex flex-col items-center px-4 py-16'>
+    <div className='min-h-screen bg-gradient-to-br from-black to-gray-900 text-white flex flex-col items-center px-4 pt-24 pb-16'>
         {/*search container */}
         <div className='bg-white shadow-xl rounded-3xl p-6 sm:p-8 w-full max-w-2xl text-center relative'>
           <FaArrowLeftLong className='text-[black] w-[22px] h-[22px] cursor-pointer absolute' onClick={()=>navigate("/")}/>
           <h1 className='text-2xl sm:text-3xl font-bold text-gray-600 mb-6 flex items-center justify-center gap-2'><img src={ai} alt="" className='w-8 h-8 sm:w-[30px] sm:h-[30px]'/>Search with <span className='text-[#CB99C7]'>AI</span></h1>
 
           <div className='flex items-center bg-gray-700 rounded-full overflow-hidden shadow-lg relative w-full'>
-            <input type="text" className='flex-grow px-4 py-3 bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm sm:text-base'
+            <input type="text" className='w-full pl-4 pr-28 py-3 bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm sm:text-base'
             placeholder='what do you want to learn? (e.g.AI,MERN,Cloud...)' onChange={(e)=>setInput(e.target.value)} value={input}/>
 
             {input && <button className='absolute right-14 sm:right-16 bg-white rounded-full'><img src={ai} alt="" className='w-10 h-10 p-2 rounded-full' onClick={()=>handleRecommendation(input)}/></button>}

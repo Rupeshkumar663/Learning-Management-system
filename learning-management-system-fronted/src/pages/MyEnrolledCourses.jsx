@@ -15,7 +15,8 @@ function MyEnrolledCourses() {
     if (!userData?._id) return;
     const fetchUser=async()=>{
       try{
-        const res=await axios.post(`${serverUrl}/api/course/creator`,{ userId: userData._id },{ withCredentials: true });
+        const token=localStorage.getItem("token");
+        const res=await axios.post(`${serverUrl}/api/course/creator`,{ userId: userData._id },{withCredentials: true, headers: token ? { Authorization: `Bearer ${token}`}:{}});
         dispatch(setUserData(res.data));
       } catch(error){
         console.log(error.response?.data || error.message);
@@ -39,17 +40,13 @@ function MyEnrolledCourses() {
                 key={course?._id || index}
                 className="w-full max-w-[360px] bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col"
               >
-                <img
-                  src={course?.thumbnail ? course.thumbnail : "https://dummyimage.com/600x350/cccccc/000000&text=No+Image"}
-                  alt={course?.title} className="w-full h-56 object-cover"
-                  onError={(e)=>{e.target.src="https://dummyimage.com/600x350/cccccc/000000&text=No+Image";}}
-                />
-                <div className="flex flex-col flex-1 p-6">
-                  <h2 className="text-3xl font-bold text-gray-900 line-clamp-2">{course?.title}</h2>
-                  <p className="mt-3 text-lg text-gray-600">{course?.category}</p>
-                  <span className="mt-4 inline-flex w-fit rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">{course?.level}</span>
+                <img src={course?.thumbnail ? course.thumbnail : "https://dummyimage.com/600x350/cccccc/000000&text=No+Image"} alt={course?.title} className="w-full h-44 sm:h-48 object-cover" onError={(e)=>{e.target.src="https://dummyimage.com/600x350/cccccc/000000&text=No+Image";}}/>
+                 <div className="flex flex-col flex-1 p-5">
+                   <h2 className="text-lg sm:text-xl font-bold text-gray-900 line-clamp-2">{course?.title}</h2>
+                   <p className="mt-2 text-sm sm:text-base text-gray-600">{course?.category}</p>
+                   <span className="mt-3 inline-flex w-fit rounded-full bg-blue-100 px-3 py-1 text-xs sm:text-sm font-semibold text-blue-700">{course?.level}</span>
 
-                  <button onClick={()=>navigate(`/viewlecture/${course._id}`)} className="mt-auto w-full bg-black text-white py-3 rounded-xl font-semibold text-lg hover:bg-gray-800 transition mt-8"> Watch Now</button>
+                   <button onClick={()=>navigate(`/viewlecture/${course._id}`)} className="mt-6 w-full bg-black text-white py-2.5 sm:py-3 rounded-xl font-semibold text-base sm:text-lg hover:bg-gray-800 transition cursor-pointer">Watch Now</button>
                 </div>
               </div>
             ))}

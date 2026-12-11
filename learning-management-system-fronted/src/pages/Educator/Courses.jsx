@@ -16,9 +16,8 @@ function Courses(){
     useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const result = await axios.get(serverUrl + "/api/course/getcreator",
-          { withCredentials: true }
-        );
+        const token = localStorage.getItem("token");
+        const result = await axios.get(serverUrl + "/api/course/getcreator", {withCredentials: true,headers: token ? { Authorization: `Bearer ${token}` } : {}});
 
         console.log(result.data);
         dispatch(setCreatorCourseData(result.data));

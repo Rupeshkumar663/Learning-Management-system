@@ -5,10 +5,13 @@ import { FaArrowLeftLong } from "react-icons/fa6";
 function Profile(){
     const {userData}=useSelector(state=>state.user)
     const navigate=useNavigate()
+    if(!userData) 
+      return <div className='min-h-screen flex items-center justify-center'>Loading profile...</div>
+
     return(
         <div  className='min-h-screen bg-gray-100 px-4 py-10 flex items-center justify-center'>
-            <div className='bg-white shadow-lg rounded-2xl p-8 max-w-xl w-full relative '>
-                <FaArrowLeftLong className="absolute top-[8%] left-[5%] w-[22px] h-[22px] cursor-pointer" onClick={()=>navigate("/")}/>
+             <div className='bg-white shadow-lg rounded-2xl p-6 sm:p-8 max-w-xl w-full relative'>
+              <FaArrowLeftLong className="absolute top-6 left-6 w-[22px] h-[22px] cursor-pointer" onClick={()=>navigate("/")}/>
                 <div className="flex flex-col items-center text-center ">{userData?.photoUrl?
                 <img src={userData?.photoUrl} className='w-24 h-24 rounded-full object-cover border-4 border-[black] ' alt="" />:
                      <div className='w-24 h-24 rounded-full text-white flex items-center justify-center text-[30px] border-2 bg-black border-white'>
@@ -18,18 +21,18 @@ function Profile(){
                     <p className="text-sm text-gray-500">{userData.role}</p>
                 </div>
                 <div className="mt-6 space-y-4">
-                    <div className="text-sm flex items-center justify-start gap-1">
-                        <span className="font-semibold text-gray-700 ">Email:</span>
-                        <span>{userData.email}</span>
+                    <div className="text-sm flex flex-wrap items-center justify-start gap-1.5 break-all">
+                      <span className="font-semibold text-gray-700">Email:</span>
+                      <span>{userData?.email}</span>
                     </div>
-                    <div className="text-sm flex items-center justify-start gap-1">
-                        <span className="font-semibold text-gray-700 ">Bio:</span>
-                        <span>{userData.description}</span>
-                    </div>
-                    <div className="text-sm flex items-center justify-start gap-1">
-                        <span className="font-semibold text-gray-700 ">Enrolled Courses:</span>
-                        <span>{userData.enrolledCourses.length}</span>
-                    </div>
+                    <div className="text-sm flex flex-wrap items-start justify-start gap-1.5">
+                    <span className="font-semibold text-gray-700">Bio:</span>
+                    <span>{userData?.description || "No bio added"}</span>
+                   </div>
+                   <div className="text-sm flex items-center justify-start gap-1.5">
+                    <span className="font-semibold text-gray-700">Enrolled Courses:</span>
+                    <span>{userData?.enrolledCourses?.length || 0}</span>
+                  </div>
 
                 </div>
                 <div className="mt-6 flex justify-center gap-4">

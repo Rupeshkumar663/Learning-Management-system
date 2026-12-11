@@ -26,6 +26,9 @@ function SignUp(){
       try{
          const result=await axios.post(serverUrl +"/api/auth/signup",{name,password,email,role},{withCredentials:true})
          dispatch(setUserData(result.data))
+         if(result.data.token){
+           localStorage.setItem("token", result.data.token);
+         }
          setLoading(false)
          navigate("/")
          toast.success("Signup successfully");
@@ -43,6 +46,9 @@ function SignUp(){
           let email=user.email
           const result=await axios.post(serverUrl+"/api/auth/googleauth",{name,email,role},{withCredentials:true})
            dispatch(setUserData(result.data))
+          if(result.data.token){
+           localStorage.setItem("token",result.data.token);
+          }
           navigate("/")
           toast.success("Signup successfully");
       } catch(error){
@@ -51,10 +57,10 @@ function SignUp(){
       }
     }
    return (
-    <div className='bg-[#dddbdb] w-[100vw] h-[100vh] flex items-center justify-center'>
-        <form className='w-[90%] md:w-200 h-150 bg-[white] shadow-xl rounded-2xl flex'onSubmit={(e)=>e.preventDefault()}>
+    <div className='bg-[#dddbdb] min-h-screen w-full px-4 py-6 flex items-center justify-center'>
+        <form className='w-full max-w-[800px] min-h-[600px] h-auto bg-[white] shadow-xl rounded-2xl flex overflow-hidden' onSubmit={(e)=>e.preventDefault()}>
           {/* left div */}
-            <div className='md:w-[50%] h-[100%] flex flex-col items-center justify-center gap-3'>
+            <div className='w-full md:w-[50%] py-8 flex flex-col items-center justify-center gap-3'>
                <div>
                 <h1 className='font-semibold text-[black] text-2xl'>let's get started</h1>
                 <h2 className='text-[#999797] text-[18px]'>Create your account</h2>

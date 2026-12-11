@@ -12,10 +12,10 @@ import { useNavigate } from 'react-router-dom';
 function ExploreCourses(){
     const navigate=useNavigate()
     return (
-        <div className='w-full min-h-[50vh] lg:h-[50vh] flex flex-col lg:flex-row items-center justify-center gap-4 px-[30px]'>
+        <div className='w-full py-12 flex flex-col lg:flex-row items-center justify-center gap-8 px-4 sm:px-[30px]'>
             
             {/* left/top div */}
-            <div className='w-full lg:w-[350px] lg:h-full h-[400px] flex flex-col items-start justify-center gap-1 md:px-[40px] px-[20px]'>
+        <div className='w-full lg:w-[350px] flex flex-col items-center lg:items-start text-center lg:text-left justify-center gap-2 md:px-[20px] px-2'>
                 <span className='text-[35px] font-semibold'>Explore</span>
                 <span className='text-[35px] font-semibold'>our Courses</span>
                 <p className='text-[17px]'>
@@ -26,7 +26,7 @@ function ExploreCourses(){
             </div>
 
             {/* right/top div */}
-            <div className='w-[720px] max-w-[90%] lg:h-[300px] md:min-h-[300px] flex items-center justify-center lg:gap-[60px] gap-[50px] flex-wrap mb-[50px] lg:mb-[50px] '>
+            <div className='w-full max-w-[720px] grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 justify-items-center mb-6'>
 
                 <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center '>
                     <div className='w-[100px] h-[90px] bg-[#fbd9fb] rounded-lg flex items-center justify-center'>

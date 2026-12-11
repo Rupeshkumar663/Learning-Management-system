@@ -28,7 +28,7 @@ export const signUp=async(req,res)=>{
       path:"/",        
       maxAge:7*24*60*60*1000
     });
-    return res.status(201).json(user);
+    return res.status(201).json({...user._doc,token});
   } catch(error){
     return res.status(500).json({message:`signUp error ${error}`});
   }
@@ -42,6 +42,9 @@ export const login=async(req,res)=>{
     if(!user){
       return res.status(404).json({ message:"User not found"});
     }
+    if(!user.password){
+      return res.status(400).json({ message: "This account uses Google Sign-In. Please continue with Google." });
+    }
     const isMatch=await bcrypt.compare(password,user.password);
     if(!isMatch){
       return res.status(400).json({message:"Incorrect password"});
@@ -54,7 +57,7 @@ export const login=async(req,res)=>{
       path:"/",
       maxAge:7 * 24 * 60 * 60 * 1000
     });
-    return res.status(200).json(user);
+    return res.status(200).json({ ...user._doc, token });
   } catch(error){
     return res.status(500).json({message:`Login error ${error}`});
   }
@@ -127,7 +130,7 @@ export const resetpassword=async(req,res)=>{
     await user.save()
       return res.status(200).json({message:"Reset Password Successfully"})
    } catch(error){
-        return res.status(404).json({message: "Reset password error"});
+       return res.status(500).json({message: "Reset password error"});
    }
 }
 
@@ -140,7 +143,7 @@ export const googleAuth=async(req,res)=>{
       user=await User.create({
         name,
         email,
-        role
+        role:role || "student"
       })
    }
    let token=await genToken(user._id)
@@ -148,9 +151,10 @@ export const googleAuth=async(req,res)=>{
       httpOnly:true,
       secure:true,
       sameSite:"None",
+      path: "/",
       maxAge:7*24*60*60*1000
     });
-    return res.status(200).json(user);
+    return res.status(200).json({ ...user._doc, token });
   } catch(error){
     return res.status(500).json({message:`Google error ${error}`});
   }

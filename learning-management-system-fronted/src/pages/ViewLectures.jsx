@@ -45,15 +45,15 @@ function ViewLecture() {
   )
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6 flex flex-col md:flex-row gap-6'>
-      {/* LEFT SECTION */}
-      <div className='w-full md:w-2/3 bg-white rounded-2xl shadow-md p-6 border border-gray-200'>
-        <div className='mb-6'>
-          <h2 className='text-2xl font-bold flex items-center gap-4 text-gray-800'>
-            <FaArrowLeftLong className='cursor-pointer' onClick={() => navigate("/")} />
-            {selectedCourse?.title}
-          </h2>
-          <div className='mt-2 flex gap-4 text-sm text-gray-500 font-medium'>
+    <div className='min-h-screen bg-gray-50 p-4 sm:p-6 flex flex-col lg:flex-row gap-6'>
+    {/* LEFT SECTION */}
+     <div className='w-full lg:w-2/3 bg-white rounded-2xl shadow-md p-4 sm:p-6 border border-gray-200'>
+     <div className='mb-4 sm:mb-6'>
+      <h2 className='text-lg sm:text-2xl font-bold flex items-center gap-3 text-gray-800'>
+        <FaArrowLeftLong className='cursor-pointer shrink-0' onClick={() => navigate("/")} />
+        <span>{selectedCourse?.title}</span>
+      </h2>
+      <div className='mt-2 flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm text-gray-500 font-medium'>
             <span>Category: {selectedCourse?.category}</span>
             <span>Level: {selectedCourse?.level}</span>
           </div>
@@ -72,7 +72,7 @@ function ViewLecture() {
        </div>
       </div>
       {/* RIGHT SECTION */}
-      <div className='w-full md:w-1/3 bg-white rounded-2xl shadow-md p-6 border h-fit'>
+      <div className='w-full lg:w-1/3 bg-white rounded-2xl shadow-md p-4 sm:p-6 border h-fit'>
         <h2 className='text-xl font-bold mb-4 text-gray-800'>All Lectures </h2>
         <div className='flex flex-col gap-3 mb-6'>
           {selectedCourse?.lectures?.length > 0 ? (
@@ -100,11 +100,17 @@ function ViewLecture() {
           <div className='border-t pt-4'>
             <h3 className='font-semibold mb-3'>Educator</h3>
             <div className='flex items-center gap-4'>
-              <img src={creatorData?.photoUrl} className='w-14 h-14 rounded-full object-cover' alt="" />
-              <div>
+              {creatorData?.photoUrl ? (
+                <img src={creatorData.photoUrl} className='w-14 h-14 rounded-full object-cover shrink-0' alt="" />
+                ):(
+                 <div className='w-14 h-14 rounded-full bg-black text-white flex items-center justify-center font-bold text-xl shrink-0'>
+                {creatorData?.name?.slice(0,1).toUpperCase()}
+               </div>
+              )}
+             <div className='min-w-0'>
                 <h2 className='text-base font-medium text-gray-800'>{creatorData?.name}</h2>
-                <p className='text-sm text-gray-600'> {creatorData?.description} </p>
-                <p className='text-sm text-gray-600'>{creatorData?.email}</p>
+                <p className='text-sm text-gray-600'>{creatorData?.description}</p>
+                <p className='text-sm text-gray-600 break-all'>{creatorData?.email}</p>
               </div>
             </div>
           </div>

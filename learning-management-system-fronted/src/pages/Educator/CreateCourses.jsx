@@ -15,20 +15,22 @@ function CreateCourses(){
     const handleCreateCourse=async()=>{
         setLoading(true)
         try{
-           const result=await axios.post(serverUrl+"/api/course/create",{title,category},{withCredentials:true})
-           console.log(result.data)
-           navigate("/courses")
-           setLoading(false)
-           toast.success("Course Created")
-        }catch(error){
-              console.log(error)
-              toast.error(error.response.data.message)
-        }
+     const token = localStorage.getItem("token");
+      const result=await axios.post(serverUrl+"/api/course/create",{title,category},{withCredentials: true, headers: token ? { Authorization: `Bearer ${token}` } : {}})
+      console.log(result.data)
+      navigate("/courses")
+      setLoading(false)
+      toast.success("Course Created")
+     }catch(error){
+      console.log(error)
+      setLoading(false)
+      toast.error(error?.response?.data?.message || "Failed to create course")
+      }
     }
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
-          <div className="max-w-xl w-[600px] mx-auto p-6 bg-white shadow-md rounded-md mt-10 relative ">
-            <FaArrowLeftLong className="top-[8%] absolute left-[5%] w-[22px] h-[22px] cursor-pointer" onClick={()=>navigate("/courses")}/>
+          <div className="max-w-xl w-full mx-auto p-6 bg-white shadow-md rounded-xl relative">
+           <FaArrowLeftLong className="top-6 left-6 absolute w-[22px] h-[22px] cursor-pointer" onClick={()=>navigate("/courses")}/>
             <h2 className="text-2xl font-semibold mb-6 text-center ">Create Course</h2>
             <form className="space-y-5" onSubmit={(e)=>e.preventDefault()}>
                 <div>

@@ -19,11 +19,19 @@ function EditProfile(){
     const handleEditProfile=async()=>{
           setLoading(true)
         try{
-            const formData=new FormData()
-            formData.append("name",name)
-            formData.append("description",description)
-            formData.append("photoUrl",photoUrl)
-            const result=await axios.post(serverUrl+"/api/user/profile",formData,{withCredentials:true})
+             const formData=new FormData();
+             formData.append("name",name);
+             formData.append("description",description);
+             if(photoUrl){
+              formData.append("photoUrl",photoUrl);
+             }
+             const token=localStorage.getItem("token");
+             const result=await axios.post(serverUrl + "/api/user/profile", formData, {
+             headers:{
+             Authorization: `Bearer ${token}`,
+             },
+               withCredentials:true,
+            });
             dispatch(setUserData(result.data))
             setLoading(false)
             navigate("/")
@@ -31,7 +39,7 @@ function EditProfile(){
         } catch(error){
            setLoading(false)
            console.log(error)
-           toast.error(error.response.data.message)
+           toast.error(error?.response?.data?.message || "Failed to update profile")
         }
     }
     return (

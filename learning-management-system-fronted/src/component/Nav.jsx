@@ -17,8 +17,10 @@ function Nav() {
   const [showHam,setShowHam]=useState(false)
   const handleLogOut=async()=>{
     try{
-      const result = await axios.post(serverUrl + "/api/auth/logout", { withCredentials: true })
+      const result = await axios.post(serverUrl + "/api/auth/logout", {}, { withCredentials: true })
+      localStorage.removeItem("token")
       dispatch(setUserData(null))
+      setShowHam(false)
       console.log(result.data)
       toast.success("logout Successfully")
     } catch(error){
@@ -29,7 +31,7 @@ function Nav() {
   };
   return (
     <div>
-      <div className='w-[100%] h-[70px] fixed top-0 px-[20px] py-[10px] flex items-center justify-between bg-[#00000047] z-10'>
+      <div className='w-full h-[70px] fixed top-0 left-0 px-4 sm:px-[20px] py-[10px] flex items-center justify-between bg-[#00000080] backdrop-blur-sm z-50'>
         <div className='lg:w-[20%] w-[40%] lg:pl-[50px]'>
           <img 
             src={logo} 
@@ -66,16 +68,16 @@ function Nav() {
           {userData?.name?.slice(0,1).toUpperCase()}
         </div>}
 
-          <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={()=>navigate("/profile")}>My Profile</div>
+          <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={()=>{ navigate("/profile"); setShowHam(false);}}>My Profile</div>
 
-          <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer'onClick={(()=>navigate("/mycourses"))}>My Courses</div>
+          <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer'onClick={()=>{navigate("/mycourses"); setShowHam(false);}}>My Courses</div>
 
        {userData?.role ==="educator" && (
-       <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer'onClick={()=>navigate("/dashboard")}>
+       <div className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer'onClick={()=>{navigate("/dashboard"); setShowHam(false);}}>
          Dashboard</div>
        )}
 
-      {!userData ? (<span className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={()=>navigate("/login")}>Login</span>): (<span className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={handleLogOut}>LogOut</span>)}
+      {!userData ? (<span className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={()=>{navigate("/login"); setShowHam(false);}}>Login</span>):(<span className='w-[150px] text-center py-[12px] border text-white bg-black rounded-lg text-[18px] cursor-pointer' onClick={handleLogOut}>LogOut</span>)}
          </div>
       </div>
     </div>

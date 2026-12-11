@@ -25,7 +25,8 @@ function CreateLecture(){
     }
     setLoading(true);
     try {
-      const res=await axios.post(`${serverUrl}/api/course/createlecture/${courseId}`,{ lectureTitle },{ withCredentials: true });
+      const token=localStorage.getItem("token");
+      const res=await axios.post(`${serverUrl}/api/course/createlecture/${courseId}`,{ lectureTitle },{ withCredentials: true, headers: token ? { Authorization: `Bearer ${token}` } : {}});
       dispatch(setLectureData([...(lectureData || []), res.data.lecture]));
       setLoading(false)
       toast.success("Lecture added");
@@ -40,7 +41,8 @@ function CreateLecture(){
 useEffect(()=>{
     const getCourseLectures=async()=>{
       try{
-        const res=await axios.get(`${serverUrl}/api/course/courselecture/${courseId}`,{ withCredentials: true });
+        const token=localStorage.getItem("token");
+        const res=await axios.get(`${serverUrl}/api/course/courselecture/${courseId}`,{ withCredentials: true,headers: token ? { Authorization: `Bearer ${token}` } : {}});
         dispatch(setLectureData(res.data.course.lectures));
       } catch (error) {
         console.log(error);
@@ -68,7 +70,7 @@ useEffect(()=>{
           value={lectureTitle}
           onChange={(e) => setLectureTitle(e.target.value)}
         />
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-3 sm:gap-4 mb-6">
           <button
             className="flex items-center gap-2 px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-sm font-medium"
             onClick={() => navigate(`/editcourse/${courseId}`)}
@@ -92,14 +94,12 @@ useEffect(()=>{
               key={lecture._id}
               className="bg-gray-100 rounded-md flex justify-between items-center p-3 text-sm font-medium text-gray-700"
             >
-              <span>
-                Lecture {index + 1}: {lecture.lectureTitle}
+              <span className="break-words pr-3">
+                 Lecture {index + 1}: {lecture.lectureTitle}
               </span>
               <FaEdit
-                className="text-gray-500 hover:text-gray-700 cursor-pointer"
-                onClick={() =>
-                  navigate(`/editlecture/${courseId}/${lecture._id}`)
-                }
+                 className="text-gray-500 hover:text-gray-700 cursor-pointer shrink-0"
+                 onClick={() =>navigate(`/editlecture/${courseId}/${lecture._id}`)}
               />
             </div>
           ))}

@@ -30,7 +30,10 @@ function Login(){
     setLoading(true)
     try{
        const result=await axios.post(serverUrl+"/api/auth/login",{email,password},{withCredentials:true})
-       dispatch(setUserData(result.data))
+      if(result.data?.token){
+       localStorage.setItem("token",result.data.token)
+      }
+       dispatch(setUserData(result.data.user || result.data))
        toast.success("Login successfully")
        setLoading(false)
        navigate("/")
@@ -49,21 +52,24 @@ function Login(){
           let email=user.email
           let role=""
           const result=await axios.post(serverUrl+"/api/auth/googleauth",{name,email,role},{withCredentials:true})
-           dispatch(setUserData(result.data))
+          if(result.data?.token){
+           localStorage.setItem("token",result.data.token)
+          }
+          dispatch(setUserData(result.data.user || result.data))
           navigate("/")
           toast.success("Login successfully");
-      } catch(error){
-             console.log( error);
-             toast.error(error.response.data.message)
-      }
-    }
+        } catch(error){
+          console.log(error);
+          toast.error(error.response?.data?.message || "Google login failed")
+        }
+     }
 
   return (
-    <div className='bg-[#dddbdb] w-[100vw] h-[100vh] flex items-center justify-center '>
-      <form className='w-[90%] md:w-200 h-150 bg-[white] shadow-xl rounded-2xl flex relative' onSubmit={handleLogin}>
-         <FaArrowLeftLong className='absolute top-[16%] md:top-[6%] left-[5%] w-[22px] h-[22px] cursor-pointer' onClick={()=>navigate("/")}/>
-        {/* left div */}
-        <div className='md:w-[50%] h-[100%] flex flex-col items-center justify-center gap-3'>
+    <div className='bg-[#dddbdb] min-h-screen w-full px-4 py-6 flex items-center justify-center'>
+    <form className='w-full max-w-[800px] min-h-[600px] h-auto bg-[white] shadow-xl rounded-2xl flex overflow-hidden relative' onSubmit={handleLogin}>
+     <FaArrowLeftLong className='absolute top-5 left-5 w-[22px] h-[22px] cursor-pointer' onClick={()=>navigate("/")}/>
+    {/* left div */}
+       <div className='w-full md:w-[50%] py-10 flex flex-col items-center justify-center gap-3'>
           <div>
             <h1 className='font-semibold text-[black] text-2xl'>Welcome back</h1>
             <h2 className='text-[#999797] text-[18px]'>Login your account</h2>
