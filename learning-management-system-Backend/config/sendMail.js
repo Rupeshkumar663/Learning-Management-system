@@ -1,29 +1,33 @@
-import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 dotenv.config();
-const transporter=nodemailer.createTransport({
-  host:"smtp.gmail.com",
-  port:587,
-  secure:false,
-  auth:{
-    user:process.env.USER_EMAIL?.trim(),
-    pass:process.env.USER_PASSWORD?.replace(/\s+/g, ""),
-  },
-  connectionTimeout:10000,
-  greetingTimeout:10000,
-  socketTimeout:10000,
-});
 
-const sendMail=async(to,otp)=>{
-  if (!process.env.USER_EMAIL || !process.env.USER_PASSWORD){
-    throw new Error("Email credentials (USER_EMAIL / USER_PASSWORD) missing on server");
+const sendMail = async (to, otp) => {
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const senderEmail = process.env.USER_EMAIL?.trim();
+
+  if (!apiKey || !senderEmail) {
+    throw new Error("BREVO_API_KEY or USER_EMAIL missing on server");
   }
-  await transporter.sendMail({
-    from:`"VIRTUAL COURSES"<${process.env.USER_EMAIL.trim()}>`,
-    to:to,
-    subject:"Reset your password",
-    html:`<p>Your OTP for Password Reset is <b>${otp}</b>. It expires in 5 minutes.</p>`,
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: { name: "VIRTUAL COURSES", email: senderEmail },
+      to: [{ email: to }],
+      subject: "Reset your password",
+      htmlContent: `<p>Your OTP for Password Reset is <b>${otp}</b>. It expires in 5 minutes.</p>`,
+    }),
   });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.message || `Email API failed with status ${response.status}`);
+  }
 };
 
 export default sendMail;
